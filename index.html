@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2KBusiness Solutions - Loan Application Portal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f7fa;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: #2c3e50;
+      color: white;
+    }
+
+    .brand {
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      flex: 1;
+    }
+
+    header button {
+      background: #3498db;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .container {
+      flex: 1;
+      max-width: 700px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    input[type="file"] {
+      padding: 3px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      background: #27ae60;
+      color: white;
+    }
+
+    .logout-btn {
+      background: #e74c3c;
+      color: white;
+      margin-top: 20px;
+    }
+
+    .success {
+      text-align: center;
+      font-size: 18px;
+      color: green;
+    }
+
+    .admin-panel {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .admin-card {
+      border: 1px solid #ddd;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .settings {
+      margin-top: 20px;
+    }
+
+    footer {
+      background: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: auto;
+    }
+
+    footer h3 {
+      margin: 0 0 10px;
+    }
+
+    .contact-info {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .contact-info div {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+    }
+
+    .contact-info i {
+      font-size: 20px;
+      color: #f1c40f;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        width: 90%;
+        padding: 15px;
+      }
+    }
+  </style>
+  <!-- FontAwesome for icons -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header>
+  <div class="brand">2KBusiness Solutions</div>
+  <button id="adminBtn">Admin</button>
+</header>
+
+<div class="container" id="customerPage">
+  <h2>Customer Application</h2>
+  <form id="loanForm">
+    <label>First Name</label>
+    <input type="text" id="firstName" required>
+
+    <label>Surname</label>
+    <input type="text" id="surname" required>
+
+    <label>Phone Number</label>
+    <input type="tel" id="phone" required>
+
+    <label>Upload 3 Payslips</label>
+    <input type="file" id="payslips" multiple accept=".pdf,.jpg,.png" required>
+
+    <label>Upload Bank Statement</label>
+    <input type="file" id="bankStatement" accept=".pdf,.jpg,.png" required>
+
+    <label>Upload Aadhaar</label>
+    <input type="file" id="aadhaar" accept=".pdf,.jpg,.png" required>
+
+    <label>Upload PAN</label>
+    <input type="file" id="pan" accept=".pdf,.jpg,.png" required>
+
+    <label>Upload Photo (JPG/PNG, max 5MB)</label>
+    <input type="file" id="photo" accept=".jpg,.png" required>
+
+    <label>Expected Loan Amount</label>
+    <input type="number" id="loanAmount" required>
+
+    <label>Loan Tenure (months)</label>
+    <input type="number" id="tenure" required>
+
+    <label>Expected Rate of Interest (%)</label>
+    <input type="number" step="0.1" id="roi" required>
+
+    <button type="submit" class="submit-btn">Submit Application</button>
+  </form>
+  <p class="success hidden" id="successMsg">Loan application submitted successfully!</p>
+</div>
+
+<!-- Admin Login -->
+<div class="container hidden" id="adminLogin">
+  <h2>Admin Login</h2>
+  <label>User ID</label>
+  <input type="text" id="adminUser">
+  <label>Password</label>
+  <input type="password" id="adminPass">
+  <button id="loginBtn">Login</button>
+</div>
+
+<!-- Admin Panel -->
+<div class="container hidden" id="adminPanel">
+  <h2>Admin Panel</h2>
+  <div class="admin-panel" id="applications"></div>
+  <div class="settings">
+    <h3>Settings</h3>
+    <label>Change User ID</label>
+    <input type="text" id="newUser">
+    <label>Change Password</label>
+    <input type="password" id="newPass">
+    <button id="updateCreds">Update Credentials</button>
+  </div>
+  <button class="logout-btn" id="logoutBtn">Logout</button>
+</div>
+
+<!-- Footer -->
+<footer>
+  <h3>Contact Us</h3>
+  <div class="contact-info">
+    <div><i class="fas fa-envelope"></i> 2kbusinesssolutions@gmail.com</div>
+    <div><i class="fas fa-phone"></i> +91-9742324099</div>
+  </div>
+</footer>
+
+<script>
+  // Default credentials
+  let adminUser = "surya";
+  let adminPass = "12345678";
+
+  const adminBtn = document.getElementById("adminBtn");
+  const customerPage = document.getElementById("customerPage");
+  const adminLogin = document.getElementById("adminLogin");
+  const adminPanel = document.getElementById("adminPanel");
+  const applicationsDiv = document.getElementById("applications");
+
+  // Switch to Admin Login
+  adminBtn.addEventListener("click", () => {
+    customerPage.classList.add("hidden");
+    adminLogin.classList.remove("hidden");
+    adminPanel.classList.add("hidden");
+  });
+
+  // Handle customer form submission
+  document.getElementById("loanForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    // Validation for file sizes (<= 5MB)
+    const files = [
+      ...document.getElementById("payslips").files,
+      document.getElementById("bankStatement").files[0],
+      document.getElementById("aadhaar").files[0],
+      document.getElementById("pan").files[0],
+      document.getElementById("photo").files[0],
+    ];
+    for (let f of files) {
+      if (f.size > 5 * 1024 * 1024) {
+        alert(f.name + " exceeds 5MB!");
+        return;
+      }
+    }
+
+    // Collect form data
+    const application = {
+      firstName: document.getElementById("firstName").value,
+      surname: document.getElementById("surname").value,
+      phone: document.getElementById("phone").value,
+      loanAmount: document.getElementById("loanAmount").value,
+      tenure: document.getElementById("tenure").value,
+      roi: document.getElementById("roi").value,
+      date: new Date().toLocaleString(),
+    };
+
+    // Save locally (simulate DB)
+    let apps = JSON.parse(localStorage.getItem("applications")) || [];
+    apps.push(application);
+    localStorage.setItem("applications", JSON.stringify(apps));
+
+    document.getElementById("successMsg").classList.remove("hidden");
+    e.target.reset();
+
+    setTimeout(() => {
+      document.getElementById("successMsg").classList.add("hidden");
+    }, 3000);
+  });
+
+  // Handle admin login
+  document.getElementById("loginBtn").addEventListener("click", () => {
+    const user = document.getElementById("adminUser").value;
+    const pass = document.getElementById("adminPass").value;
+    if (user === adminUser && pass === adminPass) {
+      adminLogin.classList.add("hidden");
+      adminPanel.classList.remove("hidden");
+      loadApplications();
+    } else {
+      alert("Invalid credentials!");
+    }
+  });
+
+  // Load submitted applications
+  function loadApplications() {
+    applicationsDiv.innerHTML = "";
+    let apps = JSON.parse(localStorage.getItem("applications")) || [];
+    apps.forEach((app, index) => {
+      const card = document.createElement("div");
+      card.classList.add("admin-card");
+      card.innerHTML = `
+        <p><strong>Name:</strong> ${app.firstName} ${app.surname}</p>
+        <p><strong>Phone:</strong> ${app.phone}</p>
+        <p><strong>Loan Amount:</strong> ${app.loanAmount}</p>
+        <p><strong>Tenure:</strong> ${app.tenure} months</p>
+        <p><strong>Rate of Interest:</strong> ${app.roi}%</p>
+        <p><strong>Date:</strong> ${app.date}</p>
+        <button onclick="downloadApp(${index})">Download Data</button>
+      `;
+      applicationsDiv.appendChild(card);
+    });
+  }
+
+  // Simulate download
+  function downloadApp(index) {
+    let apps = JSON.parse(localStorage.getItem("applications")) || [];
+    const data = JSON.stringify(apps[index], null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "application.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Update credentials
+  document.getElementById("updateCreds").addEventListener("click", () => {
+    adminUser = document.getElementById("newUser").value || adminUser;
+    adminPass = document.getElementById("newPass").value || adminPass;
+    alert("Credentials updated successfully!");
+  });
+
+  // Logout
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    adminPanel.classList.add("hidden");
+    customerPage.classList.remove("hidden");
+  });
+</script>
+</body>
+</html>
